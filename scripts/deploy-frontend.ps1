@@ -8,7 +8,7 @@
   Yang dilakukan:
     1. npm run build di frontend/
     2. Hapus folder static/ lama di server, upload dist/static/ yang baru (pscp -r, TANPA zip)
-    3. Upload index.html + file root (favicon, sw.js, .htaccess)
+    3. Upload index.html + file root (favicon, .htaccess)
 #>
 $ErrorActionPreference = 'Stop'
 
@@ -38,7 +38,7 @@ Write-Host '==> Upload static/' -ForegroundColor Cyan
 pscp @ssh -r (Join-Path $Dist 'static\*') "$User@${Server}:$Remote/static/"
 
 Write-Host '==> Upload index.html & file root' -ForegroundColor Cyan
-foreach ($f in 'index.html', 'sw.js', 'favicon.ico', 'favicon.png', 'favicon.svg', 'icons.svg', 'logo_bps.png', '.htaccess') {
+foreach ($f in 'index.html', 'favicon.ico', 'favicon.png', 'favicon.svg', 'icons.svg', 'logo_bps.png', '.htaccess') {
     $p = Join-Path $Dist $f
     if (Test-Path $p) { pscp @ssh $p "$User@${Server}:$Remote/$f" }
 }

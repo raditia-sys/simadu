@@ -5,7 +5,6 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import { api } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
-import { isPushSupported, subscribeToPush, testPushNotification } from '../../lib/pushNotification';
 
 const EMPTY_FORM = {
   petugas_id: '',
@@ -38,9 +37,6 @@ export default function MasterUsersPage() {
   const [showPass, setShowPass]       = useState(false);
   const [showNewPass, setShowNewPass] = useState(false);
   const [formError, setFormError]     = useState('');
-  const [testingPush, setTestingPush] = useState(false);
-  const [testingEmail, setTestingEmail] = useState(false);
-  const [checkingDeadlines, setCheckingDeadlines] = useState(false);
   const [visiblePasswords, setVisiblePasswords] = useState({});
 
   const toggleShowPassword = (id) => {
@@ -232,70 +228,6 @@ export default function MasterUsersPage() {
     }
   }
 
-  // Test Push Notification
-  async function handleTestPush() {
-    setTestingPush(true);
-    try {
-      if (isPushSupported()) {
-        await subscribeToPush(api);
-      }
-      const res = await testPushNotification(api);
-      if (res.success) {
-        showToast('Notifikasi Web Push berhasil dikirim ke browser Anda!');
-      } else {
-        showToast(res.message || 'Gagal mengirim notifikasi.');
-      }
-    } catch (err) {
-      showToast(err.message || 'Gagal mengirim notifikasi uji coba.');
-    } finally {
-      setTestingPush(false);
-    }
-  }
-
-  // State uji coba email per baris
-  const [sendingEmailId, setSendingEmailId] = useState(null);
-
-  // Kirim Email Uji Coba ke akun spesifik
-  async function handleSendRowTestEmail(row) {
-    if (!row.email) {
-      showToast(`Akun ${row.nama} belum memiliki alamat email.`);
-      return;
-    }
-    setSendingEmailId(row.id);
-    try {
-      const res = await api.post('/notifications/test-email', {
-        user_id: row.id,
-        email: row.email,
-      });
-      if (res.success) {
-        showToast(res.message || `Email uji coba berhasil dikirim ke ${row.email}!`);
-      } else {
-        showToast(res.message || 'Gagal mengirim email uji coba.');
-      }
-    } catch (err) {
-      showToast(err.message || 'Gagal mengirim email.');
-    } finally {
-      setSendingEmailId(null);
-    }
-  }
-
-  // Trigger Deadline Check Manually
-  async function handleCheckDeadlines() {
-    setCheckingDeadlines(true);
-    try {
-      const res = await api.post('/notifications/check-deadlines', {});
-      if (res.success) {
-        showToast(res.message || 'Pengecekan deadline selesai.');
-      } else {
-        showToast(res.message || 'Gagal mengecek deadline.');
-      }
-    } catch (err) {
-      showToast(err.message || 'Gagal mengecek deadline.');
-    } finally {
-      setCheckingDeadlines(false);
-    }
-  }
-
   // Table Columns
   const columns = [
     {
@@ -379,7 +311,7 @@ export default function MasterUsersPage() {
     },
     {
       key: 'email',
-      label: 'Email Target Notifikasi',
+      label: 'Email',
       render: (row) => (
         <div className="flex items-center gap-1.5 text-xs text-text-secondary dark:text-dark-text-secondary">
           <svg className="w-3.5 h-3.5 opacity-60 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -417,29 +349,6 @@ export default function MasterUsersPage() {
         const isSelf = currentUser && currentUser.id === row.id;
         return (
           <div className="flex items-center justify-end gap-1.5">
-            {/* Kirim Email Uji Coba */}
-            <button
-              onClick={() => handleSendRowTestEmail(row)}
-              disabled={sendingEmailId === row.id || !row.email}
-              title={row.email ? `Kirim Email Uji Coba ke ${row.email} (${row.nama})` : 'Akun belum memiliki email'}
-              className={`p-1.5 rounded-lg transition-colors ${
-                !row.email
-                  ? 'text-text-secondary/30 dark:text-dark-text-secondary/30 cursor-not-allowed'
-                  : 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40'
-              }`}
-            >
-              {sendingEmailId === row.id ? (
-                <svg className="w-4 h-4 animate-spin text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                </svg>
-              ) : (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
-                </svg>
-              )}
-            </button>
-
             {/* Ganti Password */}
             <button
               onClick={() => openChangePassword(row)}
@@ -495,24 +404,11 @@ export default function MasterUsersPage() {
             Master Akun Admin
           </h1>
           <p className="text-sm text-text-secondary dark:text-dark-text-secondary mt-0.5">
-            Kelola akun login admin, kredensial pengguna, serta integrasi email & notifikasi web push.
+            Kelola akun login admin dan kredensial pengguna sistem.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Cek Deadline Tugas */}
-          <button
-            onClick={handleCheckDeadlines}
-            disabled={checkingDeadlines}
-            className="btn-secondary text-xs flex items-center gap-1.5"
-            title="Periksa tugas H-3, H-1, Hari H dan kirim notifikasi rekap email ke seluruh admin"
-          >
-            <svg className={`w-3.5 h-3.5 text-navy dark:text-dark-navy ${checkingDeadlines ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-            </svg>
-            {checkingDeadlines ? 'Memeriksa...' : 'Cek Deadline & Rekap Email'}
-          </button>
-
           {/* Tambah Akun Baru */}
           <button
             onClick={openAdd}
@@ -665,7 +561,7 @@ export default function MasterUsersPage() {
             </FormField>
           </div>
 
-          <FormField label="Email Penerima Notifikasi (Pengingat Deadline)" hint="Email ini digunakan untuk menerima pengingat deadline tugas statistik. Dapat diubah kapan saja.">
+          <FormField label="Email" hint="Alamat email aktif akun pengguna (opsional).">
             <Input
               type="email"
               placeholder="Contoh: raditia.ali@bps.go.id atau email@gmail.com"

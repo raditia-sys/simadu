@@ -2,7 +2,6 @@
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
-import NotificationBell from './NotificationBell';
 import ChangeMyPasswordModal from './ChangeMyPasswordModal';
 
 // ─── Route → breadcrumb label map ────────────────────────────────────────────
@@ -117,12 +116,8 @@ export default function Topbar({ isDark, onToggleDark, onToggleSidebar, sidebarC
         </nav>
       </div>
 
-      {/* ── Right: Notifications + Dark mode toggle + User info ── */}
+      {/* ── Right: Dark mode toggle + User info ── */}
       <div className="flex items-center gap-2 flex-shrink-0">
-
-        {/* Notifikasi Web Push */}
-        <NotificationBell />
-
         <button
           id="dark-mode-toggle"
           onClick={onToggleDark}

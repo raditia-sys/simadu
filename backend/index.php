@@ -62,12 +62,6 @@ require ROOT_DIR . '/controllers/TimController.php';
 require ROOT_DIR . '/controllers/LogAktivitasController.php';
 require ROOT_DIR . '/controllers/LaporanPerjalananController.php';
 require ROOT_DIR . '/controllers/UserController.php';
-require ROOT_DIR . '/controllers/NotificationController.php';
-
-// Auto-check harian jika request web masuk pada/setelah pukul 08:00 WIB
-if (PHP_SAPI !== 'cli' && (!isset($_GET['key']) || $_GET['key'] !== 'bps1504_cron_key')) {
-    NotificationController::autoCheckDaily();
-}
 // Composer autoload (PhpSpreadsheet dll.) — di-load lazy di dalam controller bila dibutuhkan
 // require ROOT_DIR . '/vendor/autoload.php'; // jangan di-load global agar request biasa tetap ringan
 
@@ -196,15 +190,6 @@ $routes = [
     'PUT /api/users/{id}/password'     => [UserController::class, 'changePassword'],
     'PUT /api/users/{id}'              => [UserController::class, 'update'],
     'DELETE /api/users/{id}'           => [UserController::class, 'destroy'],
-
-    // ── Web Push & Email Notification ────────────────────────────────────────
-    'GET /api/notifications/vapid-key'       => [NotificationController::class, 'getVapidPublicKey'],
-    'POST /api/notifications/subscribe'      => [NotificationController::class, 'subscribe'],
-    'POST /api/notifications/unsubscribe'    => [NotificationController::class, 'unsubscribe'],
-    'POST /api/notifications/test-push'      => [NotificationController::class, 'testPush'],
-    'POST /api/notifications/test-email'     => [NotificationController::class, 'testEmail'],
-    'POST /api/notifications/check-deadlines'=> [NotificationController::class, 'checkDeadlines'],
-    'GET /api/notifications/check-deadlines' => [NotificationController::class, 'checkDeadlines'],
 ];
 
 
