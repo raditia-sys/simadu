@@ -23,15 +23,15 @@ module.exports = {
         'status-error':   '#EF4444', // red
         'status-warning': '#F59E0B', // amber
         'status-info':    '#3B82F6', // blue
-        // Page background (warm white, not stark white)
-        'bg-page':        '#FAF9F7',
+        // Page background (clean crisp white, not warm beige)
+        'bg-page':        '#F8FAFC',
         // Card / surface
         'surface':        '#FFFFFF',
         // Text
-        'text-primary':   '#2A3540',
-        'text-secondary': '#7C8A9A',
+        'text-primary':   '#0F172A',
+        'text-secondary': '#64748B',
         // Border / divider
-        'border-soft':    '#E7E5E1',
+        'border-soft':    '#E2E8F0',
 
         // ── Dark Mode ──
         'dark-bg-page':        '#1B2733',
